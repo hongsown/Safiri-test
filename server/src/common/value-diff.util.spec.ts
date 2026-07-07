@@ -22,4 +22,15 @@ describe('valuesDiffer', () => {
     expect(valuesDiffer('12750', 12750.0)).toBe(false);
     expect(valuesDiffer(48250, '48250.01')).toBe(true);
   });
+
+  it('does not treat non-numeric strings sharing a leading digit run as numerically equal', () => {
+    // parseFloat only reads the leading numeric prefix ("2026-06-20" -> 2026),
+    // so a naive numeric coercion would wrongly call these equal.
+    expect(valuesDiffer('2026-06-20', '2026-06-25')).toBe(true);
+    expect(valuesDiffer('20 pallets of steel', '20 boxes of aluminum')).toBe(true);
+  });
+
+  it('still treats case-differing strings as equal (string path unchanged)', () => {
+    expect(valuesDiffer('CN', 'cn')).toBe(false);
+  });
 });
