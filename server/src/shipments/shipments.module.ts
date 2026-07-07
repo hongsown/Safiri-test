@@ -1,0 +1,14 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Shipment } from './entities/shipment.entity';
+import { ShipmentsService } from './shipments.service';
+import { ShipmentsController } from './shipments.controller';
+import { AuditLogModule } from '../audit-log/audit-log.module';
+
+@Module({
+  imports: [TypeOrmModule.forFeature([Shipment]), AuditLogModule],
+  providers: [ShipmentsService],
+  controllers: [ShipmentsController],
+  exports: [ShipmentsService, TypeOrmModule],
+})
+export class ShipmentsModule {}

@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { Shipment } from './shipments/entities/shipment.entity';
 import { AuditLogEntry } from './audit-log/entities/audit-log-entry.entity';
+import { ShipmentsModule } from './shipments/shipments.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { AuditLogEntry } from './audit-log/entities/audit-log-entry.entity';
         synchronize: true,
       }),
     }),
+    ShipmentsModule,
   ],
   controllers: [AppController],
 })
