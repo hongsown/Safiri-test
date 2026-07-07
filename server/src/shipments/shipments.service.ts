@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeepPartial, Repository } from 'typeorm';
 import { Shipment } from './entities/shipment.entity';
@@ -27,5 +27,15 @@ export class ShipmentsService {
       }
       throw error;
     }
+  }
+
+  async findOneOrFail(id: string): Promise<Shipment> {
+    const shipment = await this.repo.findOneBy({ id });
+    if (!shipment) throw new NotFoundException(`Shipment ${id} not found`);
+    return shipment;
+  }
+
+  async findAll(): Promise<Shipment[]> {
+    return this.repo.find({ order: { createdAt: 'DESC' } });
   }
 }

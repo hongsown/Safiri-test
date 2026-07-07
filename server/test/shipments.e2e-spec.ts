@@ -43,4 +43,28 @@ describe('Shipments (e2e)', () => {
   it('rejects a missing shipmentReference with 400', async () => {
     await request(app.getHttpServer()).post('/shipments').send({}).expect(400);
   });
+
+  it('fetches a shipment by id', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'GET-001' })
+      .expect(201);
+
+    const res = await request(app.getHttpServer()).get(`/shipments/${created.body.id}`).expect(200);
+    expect(res.body.shipmentReference).toBe('GET-001');
+  });
+
+  it('returns 404 for an unknown shipment id', async () => {
+    await request(app.getHttpServer())
+      .get('/shipments/00000000-0000-0000-0000-000000000000')
+      .expect(404);
+  });
+
+  it('lists all shipments', async () => {
+    await request(app.getHttpServer()).post('/shipments').send({ shipmentReference: 'LIST-001' }).expect(201);
+    await request(app.getHttpServer()).post('/shipments').send({ shipmentReference: 'LIST-002' }).expect(201);
+
+    const res = await request(app.getHttpServer()).get('/shipments').expect(200);
+    expect(res.body).toHaveLength(2);
+  });
 });
