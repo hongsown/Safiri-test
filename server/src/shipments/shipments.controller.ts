@@ -2,10 +2,15 @@ import { Body, Controller, Get, Param, Post } from '@nestjs/common';
 import { ShipmentsService } from './shipments.service';
 import { CreateShipmentDto } from './dto/create-shipment.dto';
 import { Actor } from '../common/actor.decorator';
+import { DocumentsService } from '../documents/documents.service';
+import { IngestDocumentDto } from '../documents/dto/ingest-document.dto';
 
 @Controller('shipments')
 export class ShipmentsController {
-  constructor(private readonly shipmentsService: ShipmentsService) {}
+  constructor(
+    private readonly shipmentsService: ShipmentsService,
+    private readonly documentsService: DocumentsService,
+  ) {}
 
   @Post()
   create(@Body() dto: CreateShipmentDto, @Actor() actor: string) {
@@ -20,5 +25,10 @@ export class ShipmentsController {
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.shipmentsService.findOneOrFail(id);
+  }
+
+  @Post(':id/documents')
+  ingestDocument(@Param('id') id: string, @Body() dto: IngestDocumentDto, @Actor() actor: string) {
+    return this.documentsService.ingest(id, dto, actor);
   }
 }

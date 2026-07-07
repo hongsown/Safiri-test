@@ -4,9 +4,10 @@ import { Shipment } from './entities/shipment.entity';
 import { ShipmentsService } from './shipments.service';
 import { ShipmentsController } from './shipments.controller';
 import { AuditLogModule } from '../audit-log/audit-log.module';
+import { DocumentsModule } from '../documents/documents.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Shipment]), AuditLogModule],
+  imports: [TypeOrmModule.forFeature([Shipment]), AuditLogModule, DocumentsModule],
   providers: [ShipmentsService],
   controllers: [ShipmentsController],
   exports: [ShipmentsService, TypeOrmModule],

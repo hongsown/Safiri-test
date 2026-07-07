@@ -67,4 +67,29 @@ describe('Shipments (e2e)', () => {
     const res = await request(app.getHttpServer()).get('/shipments').expect(200);
     expect(res.body).toHaveLength(2);
   });
+
+  it('ingests a document as a snapshot without overwriting shipment fields, and moves status to PENDING_VALIDATION', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'DOC-001' })
+      .expect(201);
+
+    const doc = await request(app.getHttpServer())
+      .post(`/shipments/${created.body.id}/documents`)
+      .send({ rawPayload: { exporter: 'BlueRiver Manufacturing Ltd', hs_code: '8413.70' } })
+      .expect(201);
+
+    expect(doc.body.parsedFields).toEqual({ exporter: 'BlueRiver Manufacturing Ltd', hsCode: '8413.70' });
+
+    const shipment = await request(app.getHttpServer()).get(`/shipments/${created.body.id}`).expect(200);
+    expect(shipment.body.exporter).toBeNull();
+    expect(shipment.body.status).toBe('PENDING_VALIDATION');
+  });
+
+  it('returns 404 when ingesting a document for an unknown shipment', async () => {
+    await request(app.getHttpServer())
+      .post('/shipments/00000000-0000-0000-0000-000000000000/documents')
+      .send({ rawPayload: {} })
+      .expect(404);
+  });
 });

@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { Shipment } from './shipments/entities/shipment.entity';
 import { AuditLogEntry } from './audit-log/entities/audit-log-entry.entity';
+import { Document } from './documents/entities/document.entity';
 import { ShipmentsModule } from './shipments/shipments.module';
 
 @Module({
@@ -17,7 +18,7 @@ import { ShipmentsModule } from './shipments/shipments.module';
       useFactory: (config: ConfigService) => ({
         type: 'postgres' as const,
         url: config.get<string>('DATABASE_URL'),
-        entities: [Shipment, AuditLogEntry],
+        entities: [Shipment, AuditLogEntry, Document],
         synchronize: true,
       }),
     }),
