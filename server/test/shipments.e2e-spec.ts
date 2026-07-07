@@ -92,4 +92,22 @@ describe('Shipments (e2e)', () => {
       .send({ rawPayload: {} })
       .expect(404);
   });
+
+  it('applies a field update and logs FIELD_UPDATED with a before/after diff', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'PATCH-001' })
+      .expect(201);
+
+    const updated = await request(app.getHttpServer())
+      .patch(`/shipments/${created.body.id}`)
+      .send({ exporter: 'BlueRiver Manufacturing Ltd' })
+      .expect(200);
+
+    expect(updated.body.exporter).toBe('BlueRiver Manufacturing Ltd');
+
+    const log = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/audit-log`).expect(200);
+    const fieldUpdate = log.body.find((e: any) => e.action === 'FIELD_UPDATED');
+    expect(fieldUpdate.details.changes).toEqual([{ field: 'exporter', from: null, to: 'BlueRiver Manufacturing Ltd' }]);
+  });
 });
