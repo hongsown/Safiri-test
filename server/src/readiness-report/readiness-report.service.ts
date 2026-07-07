@@ -20,7 +20,7 @@ export class ReadinessReportService {
     const shipment = await this.shipmentsRepo.findOneBy({ id: shipmentId });
     if (!shipment) throw new NotFoundException(`Shipment ${shipmentId} not found`);
 
-    const issues = await this.issuesRepo.find({ where: { shipmentId } });
+    const issues = await this.issuesRepo.find({ where: { shipmentId }, order: { createdAt: 'ASC' } });
     const criticalBlockers = issues.filter((issue) => BLOCKING_SEVERITIES.includes(issue.severity));
     const warnings = issues.filter((issue) => !BLOCKING_SEVERITIES.includes(issue.severity));
     const suggestedNextActions = Array.from(
