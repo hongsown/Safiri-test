@@ -15,11 +15,17 @@ export function ShipmentDetail({ shipmentId, onBack }: { shipmentId: string; onB
 
   async function refresh() {
     try {
-      const [shipmentData, auditLogData] = await Promise.all([
+      // Note: the readiness report is intentionally NOT fetched here. GET
+      // .../readiness-report logs a READINESS_REPORT_GENERATED audit event on every
+      // call (by design), so auto-loading it on every refresh would spam the audit
+      // log; it's only fetched from the explicit "Run validation" action below.
+      const [shipmentData, issuesData, auditLogData] = await Promise.all([
         api.getShipment(shipmentId),
+        api.getIssues(shipmentId),
         api.getAuditLog(shipmentId),
       ]);
       setShipment(shipmentData);
+      setIssues(issuesData);
       setAuditLog(auditLogData);
       setError(null);
     } catch (err: any) {
