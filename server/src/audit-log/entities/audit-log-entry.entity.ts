@@ -14,13 +14,13 @@ export class AuditLogEntry {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   shipmentId!: string;
 
   @Column({ type: 'enum', enum: AuditAction })
   action!: AuditAction;
 
-  @Column()
+  @Column({ type: 'varchar' })
   actor!: string;
 
   @Column('jsonb', { nullable: true })
