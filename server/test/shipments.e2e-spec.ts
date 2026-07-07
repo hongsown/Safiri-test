@@ -166,4 +166,76 @@ describe('Shipments (e2e)', () => {
       .send({ status: 'NOT_A_REAL_STATUS' })
       .expect(400);
   });
+
+  it('runs validation, persists issues, and blocks a shipment with critical/high issues', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({
+        shipmentReference: 'VALIDATE-001',
+        exporter: 'BlueRiver Manufacturing Ltd',
+        importer: 'Eastland Retail Group',
+        invoiceNumber: 'INV-77821',
+        invoiceValue: 48250.0,
+        currency: 'USD',
+        goodsDescription: 'Industrial water pumps and spare impellers',
+        hsCode: '8413.70',
+        countryOfOrigin: 'CN',
+        grossWeightKg: 12750,
+        netWeightKg: 12100,
+        numberOfPackages: 42,
+        containerNumber: 'MSCU1234567',
+        billOfLadingNumber: 'BL-SHA-7788',
+        packagingType: 'wooden crates',
+        arrivalDate: '2000-01-01',
+      })
+      .expect(201);
+
+    const result = await request(app.getHttpServer()).post(`/shipments/${created.body.id}/validate`).expect(201);
+
+    const issueTypes = result.body.map((i: any) => i.issueType);
+    expect(issueTypes).toContain('WOOD_PACKAGING_MISSING_CERTIFICATION');
+    expect(issueTypes).toContain('ARRIVAL_DATE_OUTSIDE_REVIEW_WINDOW');
+    expect(issueTypes).toContain('INVALID_CONTAINER_NUMBER_FORMAT');
+
+    const shipment = await request(app.getHttpServer()).get(`/shipments/${created.body.id}`).expect(200);
+    expect(shipment.body.status).toBe('BLOCKED');
+
+    const log = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/audit-log`).expect(200);
+    expect(log.body.some((e: any) => e.action === 'VALIDATION_RUN')).toBe(true);
+  });
+
+  it('marks a fully clean shipment as READY_FOR_REVIEW', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({
+        shipmentReference: 'VALIDATE-002',
+        exporter: 'BlueRiver Manufacturing Ltd',
+        importer: 'Eastland Retail Group',
+        invoiceNumber: 'INV-77821',
+        invoiceValue: 48250.0,
+        currency: 'USD',
+        goodsDescription: 'Industrial water pumps and spare impellers',
+        hsCode: '8413.70',
+        countryOfOrigin: 'CN',
+        grossWeightKg: 12750,
+        netWeightKg: 12100,
+        numberOfPackages: 42,
+        containerNumber: 'CSQU3054383',
+        billOfLadingNumber: 'BL-SHA-7788',
+        packagingType: 'cardboard boxes',
+        arrivalDate: new Date().toISOString().slice(0, 10),
+      })
+      .expect(201);
+
+    await request(app.getHttpServer()).post(`/shipments/${created.body.id}/validate`).expect(201);
+
+    const shipment = await request(app.getHttpServer()).get(`/shipments/${created.body.id}`).expect(200);
+    expect(shipment.body.status).toBe('READY_FOR_REVIEW');
+  });
+
+  it('returns 404 when validating an unknown shipment', async () => {
+    await request(app.getHttpServer())
+      .post('/shipments/00000000-0000-0000-0000-000000000000/validate')
+      .expect(404);
+  });
 });

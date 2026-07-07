@@ -7,6 +7,7 @@ import { Actor } from '../common/actor.decorator';
 import { DocumentsService } from '../documents/documents.service';
 import { IngestDocumentDto } from '../documents/dto/ingest-document.dto';
 import { AuditLogService } from '../audit-log/audit-log.service';
+import { ValidationService } from '../validation/validation.service';
 
 @Controller('shipments')
 export class ShipmentsController {
@@ -14,6 +15,7 @@ export class ShipmentsController {
     private readonly shipmentsService: ShipmentsService,
     private readonly documentsService: DocumentsService,
     private readonly auditLogService: AuditLogService,
+    private readonly validationService: ValidationService,
   ) {}
 
   @Post()
@@ -44,6 +46,11 @@ export class ShipmentsController {
   @Post(':id/documents')
   ingestDocument(@Param('id') id: string, @Body() dto: IngestDocumentDto, @Actor() actor: string) {
     return this.documentsService.ingest(id, dto, actor);
+  }
+
+  @Post(':id/validate')
+  validate(@Param('id') id: string, @Actor() actor: string) {
+    return this.validationService.validate(id, actor);
   }
 
   @Get(':id/audit-log')
