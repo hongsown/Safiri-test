@@ -136,4 +136,34 @@ describe('Shipments (e2e)', () => {
     );
     expect(hasInvoiceValueChange).toBe(false);
   });
+
+  it('applies a manual status override and logs STATUS_CHANGED', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'STATUS-001' })
+      .expect(201);
+
+    const updated = await request(app.getHttpServer())
+      .patch(`/shipments/${created.body.id}/status`)
+      .send({ status: 'ON_HOLD' })
+      .expect(200);
+
+    expect(updated.body.status).toBe('ON_HOLD');
+
+    const log = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/audit-log`).expect(200);
+    const statusChange = log.body.find((e: any) => e.action === 'STATUS_CHANGED');
+    expect(statusChange.details).toEqual({ from: 'DRAFT', to: 'ON_HOLD' });
+  });
+
+  it('rejects an invalid status value with 400', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'STATUS-002' })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .patch(`/shipments/${created.body.id}/status`)
+      .send({ status: 'NOT_A_REAL_STATUS' })
+      .expect(400);
+  });
 });

@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
 import { ShipmentsService } from './shipments.service';
 import { CreateShipmentDto } from './dto/create-shipment.dto';
 import { UpdateShipmentDto } from './dto/update-shipment.dto';
+import { UpdateStatusDto } from './dto/update-status.dto';
 import { Actor } from '../common/actor.decorator';
 import { DocumentsService } from '../documents/documents.service';
 import { IngestDocumentDto } from '../documents/dto/ingest-document.dto';
@@ -33,6 +34,11 @@ export class ShipmentsController {
   @Patch(':id')
   updateFields(@Param('id') id: string, @Body() dto: UpdateShipmentDto, @Actor() actor: string) {
     return this.shipmentsService.updateFields(id, dto, actor);
+  }
+
+  @Patch(':id/status')
+  updateStatus(@Param('id') id: string, @Body() dto: UpdateStatusDto, @Actor() actor: string) {
+    return this.shipmentsService.updateStatus(id, dto.status, actor);
   }
 
   @Post(':id/documents')
