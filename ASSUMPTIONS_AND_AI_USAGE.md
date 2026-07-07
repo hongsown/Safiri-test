@@ -66,12 +66,26 @@ lifecycle:
   breaks the design into test-first, independently committable tasks.
 - **Code** — entities, DTOs, services, controllers, validation rules, and the React
   dashboard were AI-drafted following that plan, then reviewed for correctness
-  against the spec's functional requirements (the design's eleven listed validation
-  rules — collapsed into nine implementation functions where one function
-  legitimately covers more than one listed rule, e.g. invoice-value's "missing" and
-  "suspicious" checks), all audit event types, and all listed endpoints — and against
-  the test suite actually passing (`npm test` in `/server`, 61/61), not merely
-  compiling.
+  against the spec's functional requirements, all audit event types, and all listed
+  endpoints — and against the test suite actually passing (`npm test` in `/server`,
+  61/61), not merely compiling.
+  - The design's validation-rule table has 11 rule rows (severity-bearing) plus a
+    12th "Duplicate shipment reference" row explicitly marked with no severity,
+    since it's enforced as a DB unique constraint (`409` at creation), not a
+    post-hoc validation rule — see `shipments.service.ts`'s `ConflictException`.
+  - Those 11 rule rows map onto 8 implementation functions in
+    `server/src/validation/rules/`, via legitimate merging: `requiredFieldsRule`
+    covers "missing required field (generic)," "missing country of origin,"
+    "missing Bill of Lading number," and the missing half of "missing/invalid
+    invoice value" (all as one required-fields sweep over
+    `REQUIRED_FIELDS`/`CRITICAL_FIELDS`); `invoiceValueRule` covers the remaining
+    "invalid (≤0)" half plus the separate "> $10,000,000 suspicious" row;
+    `hsCodeRule`, `weightRule`, `containerNumberRule`, `packagingRule`,
+    `arrivalDateRule`, and `documentMismatchRule` each cover one row 1:1.
+  - A 9th function, `isoCodesRule`, exists in the codebase but isn't a merge of
+    any of the 11 rows — it's added scope, written because the take-home's
+    "Public Data Sources" section calls for ISO 3166/4217 country/currency code
+    recognition, not because the design's rule table asked for it.
 
 - **What was specifically checked, not just accepted:** the ISO 6346 check-digit
   algorithm was hand-verified against the standard's own worked example

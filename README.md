@@ -68,6 +68,7 @@ curl -s http://localhost:3000/shipments/<id>/audit-log
 
 | Method | Path | Description |
 |---|---|---|
+| GET | `/health` | Boot / DB-connectivity check, returns `{"status":"ok"}` |
 | POST | `/shipments` | Create a shipment (`shipmentReference` required, all other fields optional) |
 | GET | `/shipments` | List shipments, newest first |
 | GET | `/shipments/:id` | Fetch a shipment |
