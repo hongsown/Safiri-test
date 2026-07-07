@@ -53,6 +53,11 @@ export class ShipmentsController {
     return this.validationService.validate(id, actor);
   }
 
+  @Get(':id/issues')
+  getIssues(@Param('id') id: string) {
+    return this.validationService.findIssues(id);
+  }
+
   @Get(':id/audit-log')
   async findAuditLog(@Param('id') id: string) {
     await this.shipmentsService.findOneOrFail(id);

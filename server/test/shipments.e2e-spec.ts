@@ -238,4 +238,23 @@ describe('Shipments (e2e)', () => {
       .post('/shipments/00000000-0000-0000-0000-000000000000/validate')
       .expect(404);
   });
+
+  it('returns the current issues for a shipment after validation', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'ISSUES-001' })
+      .expect(201);
+
+    await request(app.getHttpServer()).post(`/shipments/${created.body.id}/validate`).expect(201);
+
+    const res = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/issues`).expect(200);
+    expect(res.body.length).toBeGreaterThan(0);
+    expect(res.body.every((i: any) => i.shipmentId === created.body.id)).toBe(true);
+  });
+
+  it('returns 404 for issues on an unknown shipment', async () => {
+    await request(app.getHttpServer())
+      .get('/shipments/00000000-0000-0000-0000-000000000000/issues')
+      .expect(404);
+  });
 });
