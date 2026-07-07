@@ -284,4 +284,55 @@ describe('Shipments (e2e)', () => {
       .get('/shipments/00000000-0000-0000-0000-000000000000/readiness-report')
       .expect(404);
   });
+
+  it('does not raise DOCUMENT_SHIPMENT_MISMATCH when an ingested document restates the same decimal-backed values as numbers', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({
+        shipmentReference: 'MISMATCH-001',
+        exporter: 'BlueRiver Manufacturing Ltd',
+        importer: 'Eastland Retail Group',
+        invoiceNumber: 'INV-77821',
+        invoiceValue: 48250.0,
+        currency: 'USD',
+        goodsDescription: 'Industrial water pumps and spare impellers',
+        hsCode: '8413.70',
+        countryOfOrigin: 'CN',
+        grossWeightKg: 12750,
+        netWeightKg: 12100,
+        numberOfPackages: 42,
+        containerNumber: 'CSQU3054383',
+        billOfLadingNumber: 'BL-SHA-7788',
+        packagingType: 'cardboard boxes',
+        arrivalDate: new Date().toISOString().slice(0, 10),
+      })
+      .expect(201);
+
+    await request(app.getHttpServer())
+      .post(`/shipments/${created.body.id}/documents`)
+      .send({
+        rawPayload: {
+          exporter: 'BlueRiver Manufacturing Ltd',
+          importer: 'Eastland Retail Group',
+          invoice_number: 'INV-77821',
+          invoice_value: 48250.0,
+          currency: 'USD',
+          goods_description: 'Industrial water pumps and spare impellers',
+          hs_code: '8413.70',
+          country_of_origin: 'CN',
+          gross_weight_kg: 12750,
+          net_weight_kg: 12100,
+          number_of_packages: 42,
+          container_number: 'CSQU3054383',
+          bill_of_lading_number: 'BL-SHA-7788',
+          packaging_type: 'cardboard boxes',
+        },
+      })
+      .expect(201);
+
+    const result = await request(app.getHttpServer()).post(`/shipments/${created.body.id}/validate`).expect(201);
+
+    const issueTypes = result.body.map((i: any) => i.issueType);
+    expect(issueTypes).not.toContain('DOCUMENT_SHIPMENT_MISMATCH');
+  });
 });

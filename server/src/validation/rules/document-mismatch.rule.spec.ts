@@ -25,4 +25,10 @@ describe('documentMismatchRule', () => {
       expect.objectContaining({ issueType: 'DOCUMENT_SHIPMENT_MISMATCH', severity: IssueSeverity.MEDIUM, field: 'exporter' }),
     ]);
   });
+
+  it('does not flag decimal-backed fields as mismatched when the document supplies a number and the shipment stores its decimal-column string', () => {
+    // buildShipment() stores invoiceValue: '48250.00' and grossWeightKg: '12750.00'.
+    const doc = buildDocument({ invoiceValue: 48250, grossWeightKg: 12750 });
+    expect(documentMismatchRule(buildShipment(), doc)).toEqual([]);
+  });
 });

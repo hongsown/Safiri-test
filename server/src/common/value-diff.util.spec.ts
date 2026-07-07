@@ -16,4 +16,10 @@ describe('valuesDiffer', () => {
     expect(valuesDiffer(null, 'CN')).toBe(false);
     expect(valuesDiffer('CN', undefined)).toBe(false);
   });
+
+  it('compares decimal-backed values numerically, ignoring trailing zeros / string-vs-number', () => {
+    expect(valuesDiffer(48250, '48250.00')).toBe(false);
+    expect(valuesDiffer('12750', 12750.0)).toBe(false);
+    expect(valuesDiffer(48250, '48250.01')).toBe(true);
+  });
 });
