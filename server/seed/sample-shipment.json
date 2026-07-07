@@ -1,0 +1,19 @@
+{
+  "shipment_reference": "SAF-IMP-2026-0007",
+  "exporter": "BlueRiver Manufacturing Ltd",
+  "importer": "Eastland Retail Group",
+  "invoice_number": "INV-77821",
+  "invoice_value": 48250.0,
+  "currency": "USD",
+  "goods_description": "Industrial water pumps and spare impellers",
+  "hs_code": "8413.70",
+  "country_of_origin": "CN",
+  "gross_weight_kg": 12750,
+  "net_weight_kg": 12100,
+  "number_of_packages": 42,
+  "container_number": "MSCU1234567",
+  "bill_of_lading_number": "BL-SHA-7788",
+  "packaging_type": "wooden crates",
+  "ispm15_certified": null,
+  "arrival_date": "2026-06-20"
+}
