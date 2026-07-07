@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { IngestDocumentForm } from './IngestDocumentForm';
+import { IssuesList } from './IssuesList';
+import { ReadinessReportPanel } from './ReadinessReportPanel';
+import { AuditLogTimeline } from './AuditLogTimeline';
 
 export function ShipmentDetail({ shipmentId, onBack }: { shipmentId: string; onBack: () => void }) {
   const [shipment, setShipment] = useState<any | null>(null);
+  const [issues, setIssues] = useState<any[]>([]);
+  const [report, setReport] = useState<any | null>(null);
+  const [auditLog, setAuditLog] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);
 
   async function refresh() {
     try {
-      setShipment(await api.getShipment(shipmentId));
+      const [shipmentData, auditLogData] = await Promise.all([
+        api.getShipment(shipmentId),
+        api.getAuditLog(shipmentId),
+      ]);
+      setShipment(shipmentData);
+      setAuditLog(auditLogData);
       setError(null);
     } catch (err: any) {
       setError(err.message);
@@ -23,7 +34,10 @@ export function ShipmentDetail({ shipmentId, onBack }: { shipmentId: string; onB
   async function runValidation() {
     setValidating(true);
     try {
-      await api.validate(shipmentId);
+      const updatedIssues = await api.validate(shipmentId);
+      setIssues(updatedIssues);
+      const updatedReport = await api.getReadinessReport(shipmentId);
+      setReport(updatedReport);
       await refresh();
     } catch (err: any) {
       setError(err.message);
@@ -58,6 +72,19 @@ export function ShipmentDetail({ shipmentId, onBack }: { shipmentId: string; onB
       </button>
 
       <IngestDocumentForm shipmentId={shipmentId} onIngested={refresh} />
+
+      <h3>Validation issues</h3>
+      <IssuesList issues={issues} />
+
+      {report && (
+        <>
+          <h3>Readiness report</h3>
+          <ReadinessReportPanel report={report} />
+        </>
+      )}
+
+      <h3>Audit log</h3>
+      <AuditLogTimeline entries={auditLog} />
     </div>
   );
 }
