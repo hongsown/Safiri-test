@@ -110,4 +110,30 @@ describe('Shipments (e2e)', () => {
     const fieldUpdate = log.body.find((e: any) => e.action === 'FIELD_UPDATED');
     expect(fieldUpdate.details.changes).toEqual([{ field: 'exporter', from: null, to: 'BlueRiver Manufacturing Ltd' }]);
   });
+
+  it('does not log a spurious FIELD_UPDATED when patching a decimal field with its unchanged numeric value', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'PATCH-002', invoiceValue: 100 })
+      .expect(201);
+
+    // Re-fetch to confirm the entity is persisted with the decimal column's
+    // string representation (e.g. "100.00"), as TypeORM returns for `decimal` columns.
+    const fetched = await request(app.getHttpServer())
+      .get(`/shipments/${created.body.id}`)
+      .expect(200);
+    expect(fetched.body.invoiceValue).toBe('100.00');
+
+    await request(app.getHttpServer())
+      .patch(`/shipments/${created.body.id}`)
+      .send({ invoiceValue: 100 })
+      .expect(200);
+
+    const log = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/audit-log`).expect(200);
+    const fieldUpdates = log.body.filter((e: any) => e.action === 'FIELD_UPDATED');
+    const hasInvoiceValueChange = fieldUpdates.some((e: any) =>
+      e.details.changes.some((c: any) => c.field === 'invoiceValue'),
+    );
+    expect(hasInvoiceValueChange).toBe(false);
+  });
 });

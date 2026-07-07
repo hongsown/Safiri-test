@@ -7,6 +7,8 @@ import { UpdateShipmentDto } from './dto/update-shipment.dto';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { AuditAction } from '../audit-log/entities/audit-log-entry.entity';
 
+const DECIMAL_FIELDS = ['invoiceValue', 'grossWeightKg', 'netWeightKg'];
+
 @Injectable()
 export class ShipmentsService {
   constructor(
@@ -46,7 +48,11 @@ export class ShipmentsService {
     for (const [field, to] of Object.entries(dto)) {
       if (to === undefined) continue;
       const from = (shipment as any)[field];
-      if (from !== to) {
+      const comparableFrom =
+        DECIMAL_FIELDS.includes(field) && from !== null && from !== undefined
+          ? Number(from)
+          : from;
+      if (comparableFrom !== to) {
         changes.push({ field, from: from ?? null, to });
         (shipment as any)[field] = to;
       }
