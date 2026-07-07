@@ -4,6 +4,8 @@ import { isValidContainerNumber } from '../../common/container-number.util';
 
 export const containerNumberRule: ValidationRule = (shipment) => {
   if (!shipment.containerNumber) return [];
+  // Normalize case here (forgiving of lowercase/mixed-case input); the util itself
+  // stays strict ISO 6346 and does not lowercase/uppercase on the caller's behalf.
   if (!isValidContainerNumber(shipment.containerNumber.toUpperCase())) {
     return [{
       issueType: 'INVALID_CONTAINER_NUMBER_FORMAT',

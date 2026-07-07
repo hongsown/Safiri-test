@@ -34,6 +34,15 @@
   (`server/seed/sample-shipment.json`), since it demonstrates the container-number
   rule actually catching something on first use, on real input, without needing a
   contrived test fixture.
+- **`shipmentId` columns on `Document`, `ValidationIssue`, and `AuditLogEntry` are
+  plain varchar, with no FK constraint and no explicit index.** Acceptable at
+  take-home scale under `synchronize: true`; a production version would add real
+  foreign keys plus indexes on those columns via versioned migrations.
+- **Re-running validation on a manually `APPROVED`/`ON_HOLD` shipment recomputes its
+  status to `BLOCKED`/`READY_FOR_REVIEW`.** This is deliberate spec semantics —
+  validation is the source of truth for status — not a bug; a re-approval workflow
+  (e.g. requiring a fresh manual sign-off after a re-validation overwrites an
+  approval) is future work, out of scope here.
 
 ## Public data sources for a production version
 
