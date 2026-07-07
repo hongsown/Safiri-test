@@ -8,6 +8,7 @@ import { DocumentsService } from '../documents/documents.service';
 import { IngestDocumentDto } from '../documents/dto/ingest-document.dto';
 import { AuditLogService } from '../audit-log/audit-log.service';
 import { ValidationService } from '../validation/validation.service';
+import { ReadinessReportService } from '../readiness-report/readiness-report.service';
 
 @Controller('shipments')
 export class ShipmentsController {
@@ -16,6 +17,7 @@ export class ShipmentsController {
     private readonly documentsService: DocumentsService,
     private readonly auditLogService: AuditLogService,
     private readonly validationService: ValidationService,
+    private readonly readinessReportService: ReadinessReportService,
   ) {}
 
   @Post()
@@ -56,6 +58,11 @@ export class ShipmentsController {
   @Get(':id/issues')
   getIssues(@Param('id') id: string) {
     return this.validationService.findIssues(id);
+  }
+
+  @Get(':id/readiness-report')
+  getReadinessReport(@Param('id') id: string, @Actor() actor: string) {
+    return this.readinessReportService.build(id, actor);
   }
 
   @Get(':id/audit-log')

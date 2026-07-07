@@ -257,4 +257,31 @@ describe('Shipments (e2e)', () => {
       .get('/shipments/00000000-0000-0000-0000-000000000000/issues')
       .expect(404);
   });
+
+  it('generates a readiness report reflecting current issues and logs the generation event', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/shipments')
+      .send({ shipmentReference: 'REPORT-001' })
+      .expect(201);
+
+    await request(app.getHttpServer()).post(`/shipments/${created.body.id}/validate`).expect(201);
+
+    const report = await request(app.getHttpServer())
+      .get(`/shipments/${created.body.id}/readiness-report`)
+      .expect(200);
+
+    expect(report.body.shipmentSummary.shipmentReference).toBe('REPORT-001');
+    expect(report.body.humanReviewRequired).toBe(true);
+    expect(report.body.criticalBlockers.length).toBeGreaterThan(0);
+    expect(report.body.issueCount).toBe(report.body.criticalBlockers.length + report.body.warnings.length);
+
+    const log = await request(app.getHttpServer()).get(`/shipments/${created.body.id}/audit-log`).expect(200);
+    expect(log.body.some((e: any) => e.action === 'READINESS_REPORT_GENERATED')).toBe(true);
+  });
+
+  it('returns 404 for a readiness report on an unknown shipment', async () => {
+    await request(app.getHttpServer())
+      .get('/shipments/00000000-0000-0000-0000-000000000000/readiness-report')
+      .expect(404);
+  });
 });
