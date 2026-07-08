@@ -91,3 +91,13 @@ No live external API calls are made in this submission — see
 `ASSUMPTIONS_AND_AI_USAGE.md` for what's mocked vs. what a production integration
 would look like (WCO Harmonized System, UN Comtrade, ISO 3166/4217, etc.). Nothing
 in this system should be treated as legal or customs advice.
+
+## Screenshots
+
+Shipment list:
+
+![Shipment list](docs/screenshots/dashboard-list.png)
+
+Shipment detail — fields, document ingestion, validation issues, and audit log:
+
+![Shipment detail](docs/screenshots/dashboard-detail.png)
